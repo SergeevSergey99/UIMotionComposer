@@ -260,7 +260,11 @@ namespace UIMotionComposer
 
         protected static string MakeBindingKey(UnityEngine.Object target, string property)
         {
+#if UNITY_6000_3_OR_NEWER
+            return target == null ? string.Empty : target.GetEntityId() + ":" + property;
+#else
             return target == null ? string.Empty : target.GetInstanceID() + ":" + property;
+#endif
         }
 
         protected static Vector3 ResolveVector3(TweenEndpointMode mode, Vector3 custom, Vector3 offset,

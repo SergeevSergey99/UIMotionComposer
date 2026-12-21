@@ -565,7 +565,7 @@ namespace UIMotionComposer.Editor
                 case SerializedPropertyType.Color:
                     return property.colorValue.GetHashCode();
                 case SerializedPropertyType.ObjectReference:
-                    return property.objectReferenceInstanceIDValue;
+                    return property.objectReferenceValue != null ? property.objectReferenceValue.GetHashCode() : 0;
                 case SerializedPropertyType.Enum:
                     return property.enumValueIndex;
                 case SerializedPropertyType.Vector2:

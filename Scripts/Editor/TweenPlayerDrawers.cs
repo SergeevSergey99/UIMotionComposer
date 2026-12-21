@@ -511,7 +511,11 @@ namespace UIMotionComposer.Editor
             SerializedProperty local = animation.FindPropertyRelative("TargetOverrides");
             SerializedProperty global = _owner.FindProperty("targetOverrides");
             var signature = new System.Text.StringBuilder();
+#if UNITY_6000_3_OR_NEWER
+            signature.Append(asset != null ? asset.GetEntityId().ToString() : string.Empty).Append('|');
+#else
             signature.Append(asset != null ? asset.GetInstanceID() : 0).Append('|');
+#endif
             foreach (TweenTargetSlot slot in slots)
             {
                 signature.Append(slot.Key).Append(':').Append(slot.Expected).Append(':')

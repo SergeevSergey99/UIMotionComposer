@@ -27,7 +27,7 @@ namespace UIMotionComposer.Editor
 
     internal sealed class TweenInitialPoseView : VisualElement
     {
-        private static readonly HashSet<int> CollapsedObjects = new HashSet<int>();
+        private static readonly HashSet<GameObject> CollapsedObjects = new HashSet<GameObject>();
 
         private readonly SerializedObject _owner;
         private readonly string _path;
@@ -166,7 +166,11 @@ namespace UIMotionComposer.Editor
             for (int i = 0; i < values.arraySize; i++)
             {
                 SerializedProperty entry = values.GetArrayElementAtIndex(i);
+#if UNITY_6000_7_OR_NEWER
+                signature.Append(entry.FindPropertyRelative("target").objectReferenceEntityIdValue.ToString()).Append(':')
+#else
                 signature.Append(entry.FindPropertyRelative("target").objectReferenceInstanceIDValue).Append(':')
+#endif
                     .Append(entry.FindPropertyRelative("propertyId").stringValue).Append('|');
             }
             return signature.ToString();
@@ -206,11 +210,10 @@ namespace UIMotionComposer.Editor
         {
             VisualElement box = TweenInspectorUI.Box();
             VisualElement header = TweenInspectorUI.Row();
-            int key = gameObject != null ? gameObject.GetInstanceID() : 0;
             var foldout = new Foldout
             {
                 text = gameObject != null ? TargetPath(_player, gameObject) : "Missing target",
-                value = !CollapsedObjects.Contains(key)
+                value = !CollapsedObjects.Contains(gameObject)
             };
             foldout.style.flexGrow = 1f;
             foldout.style.flexShrink = 1f;
@@ -251,9 +254,9 @@ namespace UIMotionComposer.Editor
             {
                 TweenInspectorUI.Show(entries, expanded);
                 if (expanded)
-                    CollapsedObjects.Remove(key);
+                    CollapsedObjects.Remove(gameObject);
                 else
-                    CollapsedObjects.Add(key);
+                    CollapsedObjects.Add(gameObject);
             }
             Collapse(foldout.value);
             foldout.RegisterValueChangedCallback(evt =>

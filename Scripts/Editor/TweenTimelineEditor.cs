@@ -68,7 +68,7 @@ namespace UIMotionComposer.Editor
             public float Zoom = 1f;
             public float ViewStart;
             public Vector2 Scroll;
-            public int[] TargetIds = Array.Empty<int>();
+            public UnityEngine.Object[] Targets = Array.Empty<UnityEngine.Object>();
         }
 
         public static void Draw(SerializedObject owner, SerializedProperty clips,
@@ -471,7 +471,7 @@ namespace UIMotionComposer.Editor
             bool resizable)
         {
             Event current = Event.current;
-            int control = GUIUtility.GetControlID((owner.targetObject.GetInstanceID() * 397) ^
+            int control = GUIUtility.GetControlID((owner.targetObject.GetHashCode() * 397) ^
                                                    clip.propertyPath.GetHashCode(), FocusType.Passive, row);
 
             if (current.type == EventType.MouseDown && current.button == 0 &&
@@ -638,7 +638,7 @@ namespace UIMotionComposer.Editor
             Rect rows, IReadOnlyList<ClipGeometry> geometries, TimelineState state)
         {
             Event current = Event.current;
-            int control = GUIUtility.GetControlID((owner.targetObject.GetInstanceID() * 613) ^
+            int control = GUIUtility.GetControlID((owner.targetObject.GetHashCode() * 613) ^
                                                    clips.propertyPath.GetHashCode(),
                 FocusType.Passive, rows);
 
@@ -1008,12 +1008,14 @@ namespace UIMotionComposer.Editor
         private static TimelineState GetState(SerializedObject owner, string propertyPath)
         {
             UnityEngine.Object[] targetObjects = owner.targetObjects;
-            var ids = new int[targetObjects.Length];
             string targets = string.Empty;
             for (int i = 0; i < targetObjects.Length; i++)
             {
-                ids[i] = targetObjects[i] == null ? 0 : targetObjects[i].GetInstanceID();
-                targets += ids[i] + ";";
+#if UNITY_6000_3_OR_NEWER
+                targets += (targetObjects[i] == null ? default : targetObjects[i].GetEntityId()) + ";";
+#else
+                targets += (targetObjects[i] == null ? 0 : targetObjects[i].GetInstanceID()) + ";";
+#endif
             }
 
             string key = targets + propertyPath;
@@ -1024,7 +1026,7 @@ namespace UIMotionComposer.Editor
                 States.Add(key, state);
             }
 
-            state.TargetIds = ids;
+            state.Targets = targetObjects;
             return state;
         }
 
@@ -1041,10 +1043,10 @@ namespace UIMotionComposer.Editor
             foreach (KeyValuePair<string, TimelineState> pair in States)
             {
                 bool alive = false;
-                int[] ids = pair.Value.TargetIds;
-                for (int i = 0; i < ids.Length; i++)
+                UnityEngine.Object[] targets = pair.Value.Targets;
+                for (int i = 0; i < targets.Length; i++)
                 {
-                    if (ids[i] != 0 && EditorUtility.InstanceIDToObject(ids[i]) != null)
+                    if (targets[i] != null)
                     {
                         alive = true;
                         break;
